@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Recruiter Pro - Gestión de Empleados</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        :root {
+            --bg: #020617;
+            --bg-soft: #020617;
+            --card-bg: rgba(15,23,42,0.96);
+            --card-border: rgba(148,163,184,0.35);
+            --accent: #22c55e;
+            --accent-strong: #16a34a;
+            --accent-soft: rgba(34,197,94,0.12);
+            --accent-alt: #38bdf8;
+            --danger: #ef4444;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-subtle: #1f2937;
+            --shadow-soft: 0 18px 45px rgba(15,23,42,0.85);
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --radius-full: 999px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            background:
+                radial-gradient(circle at top left, rgba(34,197,94,0.12), transparent 50%),
+                radial-gradient(circle at top right, rgba(59,130,246,0.12), transparent 55%),
+                radial-gradient(circle at bottom, rgba(56,189,248,0.1), transparent 55%),
+                #020617;
+            color: var(--text-main);
+        }
+
+        .app-shell {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            margin: 20px;
+        }
+
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(35px);
+            opacity: 0.35;
+            mix-blend-mode: screen;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .glow-orb.green {
+            width: 220px;
+            height: 220px;
+            background: rgba(34,197,94,0.7);
+            top: 0;
+            left: 5%;
+        }
+
+        .glow-orb.blue {
+            width: 260px;
+            height: 260px;
+            background: rgba(59,130,246,0.7);
+            top: 20%;
+            right: 5%;
+        }
+
+        .glow-orb.cyan {
+            width: 260px;
+            height: 260px;
+            background: rgba(45,212,191,0.7);
+            bottom: -80px;
+            left: 35%;
+        }
+
+        .app {
+            position: relative;
+            width: 100%;
+            padding: 18px 20px 20px;
+            border-radius: 28px;
+            background:
+                linear-gradient(135deg, rgba(15,23,42,0.95), rgba(15,23,42,0.97));
+            border: 1px solid rgba(148,163,184,0.35);
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(26px);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            overflow: hidden;
+        }
+
+        /* Header / Nav */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-frame {
+            width: 46px;
+            height: 46px;
+            border-radius: 18px;
+            padding: 2px;
+            background:
+                conic-gradient(from 200deg,
+                    #22c55e,
+                    #16a34a,
+                    #22c55e,
+                    #38bdf8,
+                    #0ea5e9,
+                    #22c55e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 22px rgba(34,197,94,0.5);
+        }
+
+        .logo-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+            background:
+                radial-gradient(circle at 0 0, rgba(34,197,94,0.15), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(59,130,246,0.18), transparent 55%),
+                #020617;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bbf7d0;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.08em;
+        }
+
+        .title-group h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-group h1 span.label {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(148,163,184,0.55);
+            color: var(--text-muted);
+        }
+
+        .title-group p {
+            margin: 3px 0 0;
+            font-size: 0.83rem;
+            color: var(--text-muted);
+        }
+
+        .topbar-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background:
+                linear-gradient(135deg, rgba(15,23,42,0.96), rgba(15,23,42,0.98));
+            border: 1px solid rgba(148,163,184,0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .stat-pill-icon {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 18px rgba(34,197,94,0.8);
+        }
+
+        .mode-indicator {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .mode-indicator span {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        /* Layout principal */
+        main {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr);
+            gap: 18px;
+        }
+
+        @media (max-width: 960px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        /* Cards */
+        .card {
+            position: relative;
+            padding: 16px 16px 14px;
+            border-radius: var(--radius-lg);
+            background:
+                radial-gradient(circle at top left, rgba(34,197,94,0.1), transparent 50%),
+                radial-gradient(circle at bottom right, rgba(59,130,246,0.16), transparent 55%),
+                var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 16px 35px rgba(15,23,42,0.9);
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg,
+                rgba(148,163,184,0.12),
+                transparent 35%,
+                transparent 65%,
+                rgba(34,197,94,0.08));
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .card-inner { position: relative; z-index: 1; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-title span.emoji { font-size: 1.1rem; }
+
+        .card-subtitle {
+            margin: 2px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .badge-soft {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            border: 1px solid rgba(148,163,184,0.6);
+            color: var(--text-muted);
+            background: rgba(15,23,42,0.92);
+        }
+
+        .meta-id {
+            font-size: 0.75rem;
+            color: #6b7280;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            border: 1px solid rgba(55,65,81,0.8);
+            background: rgba(15,23,42,0.85);
+        }
+
+        .meta-id span { color: #e5e7eb; }
+
+        /* Formulario */
+        form { margin-top: 4px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 14px;
+        }
+
+        @media (max-width: 720px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: rgba(15,23,42,0.98);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, transform 0.08s ease;
+        }
+
+        input::placeholder { color: #6b7280; }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(34,197,94,0.5);
+            background: #020617;
+            transform: translateY(-0.5px);
+        }
+
+        .form-footer {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 0.84rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: transform 0.1s ease, box-shadow 0.12s ease, background 0.12s ease, opacity 0.1s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+            color: #022c22;
+            font-weight: 600;
+            box-shadow: 0 12px 28px rgba(34,197,94,0.45);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 36px rgba(34,197,94,0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 18px rgba(34,197,94,0.5);
+        }
+
+        .btn-outline {
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(148,163,184,0.55);
+            color: var(--text-muted);
+        }
+
+        .btn-outline:hover {
+            background: rgba(15,23,42,1);
+            color: #e5e7eb;
+        }
+
+        .btn-small {
+            padding: 4px 9px;
+            font-size: 0.75rem;
+        }
+
+        .btn-danger {
+            background: rgba(248,113,113,0.08);
+            border: 1px solid rgba(239,68,68,0.7);
+            color: #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: rgba(248,113,113,0.15);
+        }
+
+        .hint {
+            font-size: 0.72rem;
+            color: #6b7280;
+        }
+
+        .hint strong { color: #e5e7eb; }
+
+        /* Tabla / búsqueda */
+        .toolbar {
+            margin-top: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input input {
+            width: 100%;
+            padding-left: 30px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.7rem;
+        }
+
+        .chip {
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.96);
+            border: 1px solid rgba(148,163,184,0.4);
+            color: var(--text-muted);
+        }
+
+        .table-wrapper {
+            margin-top: 12px;
+            border-radius: 18px;
+            border: 1px solid rgba(30,64,175,0.5);
+            background: rgba(15,23,42,0.98);
+            display: flex;
+            flex-direction: column;
+            max-height: 380px;
+            overflow: hidden;
+        }
+
+        .table-header-row, .table-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 0.9fr);
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            align-items: center;
+        }
+
+        .table-header-row {
+            background: rgba(15,23,42,0.98);
+            border-bottom: 1px solid rgba(30,64,175,0.8);
+            color: #9ca3af;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .table-body { overflow-y: auto; }
+
+        .table-row {
+            background: rgba(15,23,42,0.96);
+            border-bottom: 1px solid rgba(15,23,42,0.9);
+            transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+        }
+
+        .table-row:nth-child(even) { background: rgba(15,23,42,0.93); }
+
+        .table-row:hover {
+            background: rgba(17,24,39,1);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(15,23,42,0.9);
+        }
+
+        .table-cell-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .emp-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .emp-role-sub {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            background: rgba(31,41,55,0.9);
+            color: #e5e7eb;
+        }
+
+        .tag-success {
+            background: var(--accent-soft);
+            border: 1px solid rgba(34,197,94,0.6);
+            color: #bbf7d0;
+        }
+
+        .tag-soft {
+            background: rgba(30,64,175,0.35);
+            border: 1px solid rgba(129,140,248,0.8);
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .empty-state {
+            padding: 16px 10px 4px;
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .status-bar {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(34,197,94,0.9);
+        }
+
+        .status-bar span.highlight {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        /* Scrollbar */
+        .table-body::-webkit-scrollbar { width: 6px; }
+        .table-body::-webkit-scrollbar-track { background: rgba(15,23,42,0.9); }
+        .table-body::-webkit-scrollbar-thumb {
+            background: rgba(75,85,99,0.9);
+            border-radius: 999px;
+        }
+        .table-body::-webkit-scrollbar-thumb:hover {
+            background: rgba(148,163,184,0.9);
+        }
+
+        @media (max-width: 900px) {
+            .table-header-row, .table-row {
+                grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(0, 1.4fr);
+            }
+            .table-hide-sm { display: none; }
+        }
+
+        @media (max-width: 720px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .topbar-actions { align-items: flex-start; }
+        }
+
+        @media (max-width: 520px) {
+            .form-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-group {
+                width: 100%;
+            }
+            .btn-group .btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="glow-orb green"></div>
+<div class="glow-orb blue"></div>
+<div class="glow-orb cyan"></div>
+
+<div class="app-shell">
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <div class="logo-frame">
+                    <div class="logo-inner">RP</div>
+                </div>
+                <div class="title-group">
+                    <h1>
+                        Recruiter Pro
+                        <span class="label">CRUD + Buscador · Firestore</span>
+                    </h1>
+                    <p>Administra empleados y candidatos en un panel moderno conectado a Cloud Firestore 🔥.</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <div class="stats">
+                    <div class="stat-card">
+                        <span class="stat-pill-icon"></span>
+                        <span>Total perfiles: <strong id="totalCount">0</strong></span>
+                    </div>
+                    <div class="stat-card">
+                        <span>⚡</span>
+                        <span>JS vanilla · Firestore · Single Page</span>
+                    </div>
+                </div>
+                <div class="mode-indicator">
+                    Modo formulario: <span id="modeBadge">crear</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- FORMULARIO -->
+            <section class="card">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">
+                                <span class="emoji">✍️</span>
+                                Registro de empleado
+                            </div>
+                            <p class="card-subtitle">
+                                Crea o edita perfiles con los datos clave para reclutamiento.
+                            </p>
+                        </div>
+                        <div class="meta-id" id="metaId">
+                            ID interno: <span>auto</span>
+                        </div>
+                    </div>
+
+                    <form id="employeeForm">
+                        <input type="hidden" id="employeeId" />
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="name">Nombre completo</label>
+                                <input id="name" type="text" placeholder="Ej. Ana Martínez" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="role">Puesto</label>
+                                <input id="role" type="text" placeholder="Ej. Desarrollador Backend" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="department">Departamento</label>
+                                <select id="department" required>
+                                    <option value="">Selecciona una opción</option>
+                                    <option value="Tecnología">Tecnología</option>
+                                    <option value="Recursos Humanos">Recursos Humanos</option>
+                                    <option value="Ventas">Ventas</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Finanzas">Finanzas</option>
+                                    <option value="Operaciones">Operaciones</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Correo electrónico</label>
+                                <input id="email" type="email" placeholder="Ej. ana.mtz@empresa.com" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Teléfono</label>
+                                <input id="phone" type="tel" placeholder="Ej. 55 1234 5678" />
+                            </div>
+                            <div class="form-group">
+                                <label for="status">Estatus</label>
+                                <select id="status" required>
+                                    <option value="Activo">Activo</option>
+                                    <option value="En proceso">En proceso</option>
+                                    <option value="Descartado">Descartado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-footer">
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary" id="submitButton">
+                                    💾 Guardar empleado
+                                </button>
+                                <button type="button" class="btn btn-outline" id="resetButton">
+                                    Reiniciar formulario
+                                </button>
+                            </div>
+                            <div class="hint">
+                                Atajo: <strong>Ctrl + S</strong> para guardar más rápido.
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- LISTA / TABLA -->
+            <section class="card">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">
+                                <span class="emoji">🔍</span>
+                                Búsqueda de empleados
+                                <span class="badge-soft">Filtra por nombre, correo, puesto o área</span>
+                            </div>
+                            <p class="card-subtitle">
+                                CRUD completo conectado a Cloud Firestore en la colección <strong>employees</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-input">
+                            <span class="search-icon">🔎</span>
+                            <input id="searchInput" type="text" placeholder="Buscar por nombre, correo, puesto, departamento o estatus..." />
+                        </div>
+                        <div class="chips">
+                            <span class="chip">Ejemplos: "Backend", "Ventas", "Activo"</span>
+                            <span class="chip">Colección: <strong>employees</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <div class="table-header-row">
+                            <div>Empleado</div>
+                            <div class="table-hide-sm">Depto.</div>
+                            <div>Puesto</div>
+                            <div class="table-hide-sm">Contacto</div>
+                            <div style="text-align:right;">Acciones</div>
+                        </div>
+                        <div class="table-body" id="tableBody">
+                            <!-- Filas generadas por JS -->
+                        </div>
+                    </div>
+
+                    <div class="empty-state" id="emptyState">
+                        Aún no hay registros. Crea el primer empleado desde el formulario de la izquierda 🚀.
+                    </div>
+
+                    <div class="status-bar">
+                        <div class="status-left">
+                            <span class="status-dot"></span>
+                            <span><span class="highlight" id="filteredCount">0</span> resultados visibles · Datos en Firestore</span>
+                        </div>
+                        <div>
+                            Conectado a <span class="highlight">employees</span> en Cloud Firestore.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- LÓGICA JS + FIRESTORE -->
+<script type="module">
+    // Imports Firebase Web SDK v12
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import {
+        getFirestore,
+        collection,
+        addDoc,
+        getDocs,
+        updateDoc,
+        deleteDoc,
+        doc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    // Tu configuración de Firebase (la que me mandaste)
+    const firebaseConfig = {
+        apiKey: "AIzaSyDteNQ6wxDR5RfC1TgUlE2zEooKMeBXb2I",
+        authDomain: "proyecto-final-9ba50.firebaseapp.com",
+        projectId: "proyecto-final-9ba50",
+        storageBucket: "proyecto-final-9ba50.firebasestorage.app",
+        messagingSenderId: "533205502028",
+        appId: "1:533205502028:web:1d47a47979e39e01c68ce9",
+        measurementId: "G-M1014TR0HH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const employeesCol = collection(db, "employees"); // colección principal
+
+    // ------------------------------
+    // Estado UI
+    // ------------------------------
+    const state = {
+        employees: [],
+        filtered: [],
+        currentEditingId: null,
+        searchTerm: ""
+    };
+
+    // ------------------------------
+    // DOM
+    // ------------------------------
+    const form = document.getElementById("employeeForm");
+    const inputId = document.getElementById("employeeId");
+    const inputName = document.getElementById("name");
+    const inputRole = document.getElementById("role");
+    const inputDepartment = document.getElementById("department");
+    const inputEmail = document.getElementById("email");
+    const inputPhone = document.getElementById("phone");
+    const inputStatus = document.getElementById("status");
+
+    const submitButton = document.getElementById("submitButton");
+    const resetButton = document.getElementById("resetButton");
+    const metaId = document.getElementById("metaId");
+    const modeBadge = document.getElementById("modeBadge");
+
+    const searchInput = document.getElementById("searchInput");
+    const tableBody = document.getElementById("tableBody");
+    const emptyState = document.getElementById("emptyState");
+    const totalCount = document.getElementById("totalCount");
+    const filteredCount = document.getElementById("filteredCount");
+
+    // ------------------------------
+    // Utilidades
+    // ------------------------------
+    function setFormMode(mode, employee) {
+        if (mode === "create") {
+            state.currentEditingId = null;
+            inputId.value = "";
+            form.reset();
+            inputStatus.value = "Activo";
+            submitButton.textContent = "💾 Guardar empleado";
+            modeBadge.textContent = "crear";
+            modeBadge.style.color = "#bbf7d0";
+            metaId.querySelector("span").textContent = "auto";
+        } else {
+            state.currentEditingId = employee.id;
+            inputId.value = employee.id;
+            inputName.value = employee.name;
+            inputRole.value = employee.role;
+            inputDepartment.value = employee.department;
+            inputEmail.value = employee.email;
+            inputPhone.value = employee.phone || "";
+            inputStatus.value = employee.status;
+
+            submitButton.textContent = "✅ Actualizar empleado";
+            modeBadge.textContent = "editar";
+            modeBadge.style.color = "#93c5fd";
+            metaId.querySelector("span").textContent = employee.id;
+        }
+    }
+
+    function normalize(str) {
+        return String(str || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function applySearch() {
+        const term = normalize(state.searchTerm);
+        if (!term) {
+            state.filtered = [...state.employees];
+        } else {
+            state.filtered = state.employees.filter(e => {
+                const haystack = [
+                    e.name,
+                    e.email,
+                    e.role,
+                    e.department,
+                    e.status
+                ].map(normalize).join(" ");
+                return haystack.includes(term);
+            });
+        }
+        renderTable();
+    }
+
+    // ------------------------------
+    // CRUD Firestore
+    // ------------------------------
+    async function loadEmployees() {
+        const snapshot = await getDocs(employeesCol);
+        state.employees = snapshot.docs.map(d => ({
+            id: d.id,
+            ...d.data()
+        }));
+        applySearch();
+    }
+
+    async function createEmployee(payload) {
+        await addDoc(employeesCol, payload);
+        await loadEmployees();
+    }
+
+    async function updateEmployee(id, payload) {
+        const ref = doc(db, "employees", id);
+        await updateDoc(ref, payload);
+        await loadEmployees();
+    }
+
+    async function deleteEmployee(id) {
+        const ref = doc(db, "employees", id);
+        await deleteDoc(ref);
+        await loadEmployees();
+    }
+
+    // ------------------------------
+    // Render tabla
+    // ------------------------------
+    function renderTable() {
+        tableBody.innerHTML = "";
+
+        if (state.filtered.length === 0) {
+            emptyState.style.display = "block";
+        } else {
+            emptyState.style.display = "block";
+            if (state.filtered.length > 0 && state.employees.length > 0) {
+                emptyState.textContent = "Sin resultados para este filtro. Ajusta el buscador para ver más empleados.";
+            }
+        }
+
+        filteredCount.textContent = state.filtered.length;
+        totalCount.textContent = state.employees.length;
+
+        if (state.employees.length === 0) {
+            emptyState.textContent = "Aún no hay registros. Crea el primer empleado desde el formulario de la izquierda 🚀.";
+        }
+
+        if (state.filtered.length > 0) {
+            emptyState.style.display = "none";
+        }
+
+        state.filtered.forEach(emp => {
+            const row = document.createElement("div");
+            row.className = "table-row";
+
+            // Col 1 - Empleado
+            const col1 = document.createElement("div");
+            col1.className = "table-cell-main";
+            const nameEl = document.createElement("div");
+            nameEl.className = "emp-name";
+            nameEl.textContent = emp.name;
+            const subEl = document.createElement("div");
+            subEl.className = "emp-role-sub";
+            subEl.textContent = "ID " + emp.id;
+            col1.appendChild(nameEl);
+            col1.appendChild(subEl);
+
+            // Col 2 - Dept
+            const col2 = document.createElement("div");
+            col2.className = "table-hide-sm";
+            const deptTag = document.createElement("span");
+            deptTag.className = "tag tag-soft";
+            deptTag.textContent = emp.department || "N/A";
+            col2.appendChild(deptTag);
+
+            // Col 3 - Puesto
+            const col3 = document.createElement("div");
+            const roleTag = document.createElement("span");
+            roleTag.className = "tag";
+            roleTag.textContent = emp.role;
+            col3.appendChild(roleTag);
+
+            // Col 4 - Contacto
+            const col4 = document.createElement("div");
+            col4.className = "table-hide-sm";
+            const emailEl = document.createElement("div");
+            emailEl.className = "emp-role-sub";
+            emailEl.textContent = emp.email;
+            const phoneEl = document.createElement("div");
+            phoneEl.className = "emp-role-sub";
+            phoneEl.style.opacity = 0.9;
+            phoneEl.textContent = emp.phone ? emp.phone : "Sin teléfono";
+            col4.appendChild(emailEl);
+            col4.appendChild(phoneEl);
+
+            // Col 5 - Acciones
+            const col5 = document.createElement("div");
+            col5.className = "actions-cell";
+
+            const statusTag = document.createElement("span");
+            statusTag.className = "tag " + (emp.status === "Activo" ? "tag-success" : "tag");
+            statusTag.textContent = emp.status;
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn btn-outline btn-small";
+            editBtn.textContent = "Editar";
+            editBtn.addEventListener("click", () => {
+                setFormMode("edit", emp);
+                inputName.focus();
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "btn btn-danger btn-small";
+            deleteBtn.textContent = "Eliminar";
+            deleteBtn.addEventListener("click", () => handleDelete(emp.id));
+
+            col5.appendChild(statusTag);
+            col5.appendChild(editBtn);
+            col5.appendChild(deleteBtn);
+
+            row.appendChild(col1);
+            row.appendChild(col2);
+            row.appendChild(col3);
+            row.appendChild(col4);
+            row.appendChild(col5);
+
+            tableBody.appendChild(row);
+        });
+    }
+
+    // ------------------------------
+    // Eliminar
+    // ------------------------------
+    async function handleDelete(id) {
+        const employee = state.employees.find(e => e.id === id);
+        const name = employee ? employee.name : "este empleado";
+        const sure = confirm(`¿Seguro que quieres eliminar a "${name}"? Esta acción no se puede deshacer.`);
+        if (!sure) return;
+
+        await deleteEmployee(id);
+        if (state.currentEditingId === id) {
+            setFormMode("create");
+        }
+    }
+
+    // ------------------------------
+    // Guardar / actualizar
+    // ------------------------------
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            name: inputName.value.trim(),
+            role: inputRole.value.trim(),
+            department: inputDepartment.value,
+            email: inputEmail.value.trim(),
+            phone: inputPhone.value.trim(),
+            status: inputStatus.value
+        };
+
+        if (!payload.name || !payload.role || !payload.department || !payload.email) {
+            alert("Por favor completa los campos obligatorios.");
+            return;
+        }
+
+        if (state.currentEditingId !== null) {
+            await updateEmployee(state.currentEditingId, payload);
+        } else {
+            await createEmployee(payload);
+        }
+
+        setFormMode("create");
+    });
+
+    // ------------------------------
+    // Reset
+    // ------------------------------
+    resetButton.addEventListener("click", () => {
+        setFormMode("create");
+    });
+
+    // ------------------------------
+    // Búsqueda
+    // ------------------------------
+    searchInput.addEventListener("input", () => {
+        state.searchTerm = searchInput.value;
+        applySearch();
+    });
+
+    // ------------------------------
+    // Atajo Ctrl+S
+    // ------------------------------
+    document.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+            e.preventDefault();
+            form.requestSubmit();
+        }
+    });
+
+    // ------------------------------
+    // Init
+    // ------------------------------
+    (async function init() {
+        await loadEmployees();   // lee de Firestore
+        setFormMode("create");
+    })();
+</script>
+</body>
+</html>
